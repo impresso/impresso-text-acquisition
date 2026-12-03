@@ -1,0 +1,83 @@
+title,title_ark_id,impresso_alias,nb_issues,nb_issues_with_olr,olr_coverage_pct,status,nb_years_total,nb_years_with_missing_olr,nb_years_fully_missing_olr,ratio_years_missing_olr,years_with_missing_olr
+Abendland,cb32680789v,abendland,19,0,0.0,on hold (OLR coverage < 80%),4,4,4,1.0,"1925-1926, 1928-1929"
+Le Bouffon (Paris. 1865),cb327152851,bouffon,174,0,0.0,on hold (OLR coverage < 80%),5,5,5,1.0,"1865, 1867-1869, 1874"
+La Défense nationale (Paris. 1870),cb45584487n,defensenationalparis,35,0,0.0,on hold (OLR coverage < 80%),1,1,1,1.0,1870
+Demokratische Zeitung,cb34477322w,demokratischeztg,5,0,0.0,on hold (OLR coverage < 80%),1,1,1,1.0,1919
+Les Etats-Unis d'Europe. Hebdomadaire,cb32769854d,etatsuniseurope,6,0,0.0,on hold (OLR coverage < 80%),6,6,6,1.0,"1868, 1872-1876"
+L'Europe nouvelle. Feuille du service de documentation (Paris),cb32771272z,europenouvelle,30,0,0.0,on hold (OLR coverage < 80%),1,1,1,1.0,1918
+France libre (Paris. 1944),cb44498563s,francelibre,1190,0,0.0,on hold (OLR coverage < 80%),5,5,5,1.0,1944-1948
+La Croix,cb343631418,lacroix,26856,0,0.0,on hold (OLR coverage < 80%),76,76,76,1.0,1880-1955
+Le Journal (Paris. 1892),cb34473289x,lejournal,18752,0,0.0,on hold (OLR coverage < 80%),53,53,53,1.0,1892-1944
+Libération (Paris. 1944),cb32806572q,liberation,3518,0,0.0,on hold (OLR coverage < 80%),12,12,12,1.0,1944-1955
+Ouest-Eclair Nantes,cb41193663x,oenantes,9875,0,0.0,on hold (OLR coverage < 80%),29,29,29,1.0,"1915-1938, 1940-1944"
+L'Union française : journal de la république fédérale,cb328840924,unionfrancaise,36,0,0.0,on hold (OLR coverage < 80%),1,1,1,1.0,1871
+Vendredi (Paris. 1935),cb32887275t,vendredi,163,0,0.0,on hold (OLR coverage < 80%),4,4,4,1.0,1935-1938
+Die Vereinigten Staaten von Europa,cb32887413t,vsve,60,0,0.0,on hold (OLR coverage < 80%),3,3,3,1.0,1868-1870
+La France (Paris. 1862),cb327773077,lafranceparis,22913,1396,6.1,on hold (OLR coverage < 80%),68,68,60,1.0,"1862-1865, 1868-1929, 1934, 1937"
+La Liberté (Paris. 1865),cb328066631,laliberte,52803,9341,17.7,on hold (OLR coverage < 80%),76,76,14,1.0,1865-1940
+Ciné-Journal (Paris. 1908),cb32742299m,cinejournal,868,207,23.8,on hold (OLR coverage < 80%),27,21,8,0.78,"1908-1925, 1931, 1936, 1949"
+The New York herald,cb391150993,nyherald,17262,4953,28.7,on hold (OLR coverage < 80%),49,47,35,0.96,"1887, 1889, 1891-1935"
+France-soir (Paris. 1944),cb32778160c,francesoir,3514,1166,33.2,on hold (OLR coverage < 80%),12,12,7,1.0,1944-1955
+L'Aurore (Paris. 1943),cb34371852k,aurore1943,5561,1940,34.9,on hold (OLR coverage < 80%),13,13,6,1.0,1943-1955
+Les Lettres françaises (Paris. 1942),cb34348821c,lettresfrancaises,618,221,35.8,on hold (OLR coverage < 80%),14,10,9,0.71,"1942-1944, 1949-1955"
+Combat (Paris. 1941),cb34501455d,combat,3522,1334,37.9,on hold (OLR coverage < 80%),14,11,9,0.79,"1942-1943, 1945, 1947, 1949-1955"
+Le Franc-tireur (Paris),cb32777201w,franctireur,2897,1335,46.1,on hold (OLR coverage < 80%),11,9,6,0.82,"1945-1946, 1948, 1950-1955"
+Le Petit Marocain,cb344696449,petitmarocain,7503,4115,54.8,on hold (OLR coverage < 80%),22,16,9,0.73,"1934, 1936-1937, 1942-1943, 1945-1955"
+Le Peuple (Paris. 1921),cb34348990g,lepeuple,7280,4129,56.7,on hold (OLR coverage < 80%),32,28,9,0.88,"1921-1930, 1932-1940, 1947-1955"
+Ce Soir,cb32738400h,cesoir,3539,2197,62.1,on hold (OLR coverage < 80%),13,9,5,0.69,"1937-1939, 1944-1947, 1951-1952"
+"L'Europe financière. Journal hebdomadaire littéraire, militaire, médical, artistique et théâtral",cb32771244q,europefinanciere2,19,15,78.9,on hold (OLR coverage < 80%),3,1,1,0.33,1881
+L'Alsace française (Strasbourg),cb34440169p,alsacefrancaise,786,750,95.4,ingested,21,11,1,0.52,"1922-1928, 1931-1933, 1948"
+Bulletin officiel du Comité France-Orient,cb32732353c,bocfo,78,72,92.3,ingested,19,6,0,0.32,"1923-1926, 1929, 1938"
+Le Bonnet rouge (Paris. 1913),cb34431415m,bonnetrouge,1056,1050,99.4,ingested,6,2,1,0.33,1913-1914
+Candide,cb32737062q,candide,1037,1032,99.5,ingested,21,5,0,0.24,"1924, 1930, 1932, 1937, 1940"
+"The Chicago tribune and the Daily news, New York (European edition)",cb327410645,chicagotribune,4148,4007,96.6,ingested,12,9,0,0.75,"1924-1928, 1930-1933"
+Le Courrier de Londres,cb32750643t,courrierlondres,25,24,96.0,ingested,6,1,0,0.17,1891
+Le Cri du peuple (Paris. 1871),cb32752488q,cripeuple1871,2513,2502,99.6,ingested,29,7,0,0.24,"1871, 1885, 1887-1888, 1896, 1898, 1908"
+La Démocratie pacifique,cb32755585p,democratiepacifique,2420,2213,91.4,ingested,9,8,0,0.89,1843-1850
+La Dépêche (Toulouse),cb327558876,depechetoulouse,24790,24342,98.2,ingested,71,36,1,0.51,"1874-1876, 1882-1883, 1885-1886, 1894, 1900-1902, 1904, 1906, 1910-1911, 1914-1916, 1918-1929, 1931-1933, 1936, 1939, 1942"
+L'Écho (Angoulême),cb327595295,echangouleme,779,772,99.1,ingested,3,2,0,0.67,1943-1944
+"L'Europe artistique. Journal général des théâtres, de la musique, de la littérature et des beaux art",cb32771219h,europeartistique,3,3,100.0,ingested,2,0,0,0.0,
+L'Europe coloniale,cb327712243,europecoloniale,129,128,99.2,ingested,5,1,0,0.2,1904
+Europe-Colonies,cb32771225f,europecolonies,77,76,98.7,ingested,15,1,0,0.07,1945
+L'Europe d'abord. Organe de la Section française de la Ligue pour les Etats-Unis d'Europe,cb32771226s,europedabord,6,6,100.0,ingested,2,0,0,0.0,
+L'Europe danubienne,cb327712274,europedanubienne,1,1,100.0,ingested,1,0,0,0.0,
+L'Europe financière. Journal financier indépendant,cb32771243c,europefinanciere1,63,63,100.0,ingested,8,0,0,0.0,
+"L'Europe future. Affaires extérieures, affaires coloniales internationales.",cb327712510,europefuture,14,14,100.0,ingested,1,0,0,0.0,
+L'Europe illustrée,cb32771252b,europeill,4,4,100.0,ingested,1,0,0,0.0,
+L'Europe illustrée. Revue pour le développement des relations européennes,cb32771253p,europeillrev,7,7,100.0,ingested,4,0,0,0.0,
+L'Europe industrielle et commerciale,cb32771256q,europeindcom,7,7,100.0,ingested,1,0,0,0.0,
+L'Europe. Journal quotidien,cb327712003,europejq,967,931,96.3,ingested,5,5,0,1.0,1879-1883
+L'Europe orientale (Paris. 1919),cb32771280k,europeor1919,9,9,100.0,ingested,2,0,0,0.0,
+L'Europe orientale. Ancien journal La Roumanie.,cb32771279c,europeorroum,22,21,95.5,ingested,2,1,0,0.5,1875
+"L'Europe. Politique, scientifique, commerciale, industrielle et littéraire",cb32771204g,europepscil,407,404,99.3,ingested,3,1,0,0.33,1865
+Excelsior,cb32771891w,excelsior,3402,3402,100.0,ingested,11,0,0,0.0,
+France-Bohême,cb32777450n,franceboheme,39,38,97.4,ingested,7,1,0,0.14,1923
+France-Europe orientale,cb32777702m,franceeuropeor,101,95,94.1,ingested,5,3,0,0.6,1923-1925
+France-Russie,cb327781475,francerussie,3,3,100.0,ingested,1,0,0,0.0,
+France-Yougoslavie,cb327782343,franceyougoslavie,18,17,94.4,ingested,3,1,0,0.33,1923
+Free Europe. Fortnightly review of international affairs,cb32778606z,freeeurope,47,44,93.6,ingested,4,3,0,0.75,1941-1943
+Le Grand écho du Nord de la France,cb32783482h,grandechonord,17579,15240,86.7,ingested,51,35,6,0.69,"1892, 1899, 1902-1903, 1905, 1907-1912, 1914, 1919-1925, 1927-1931, 1933-1934, 1936-1944"
+Gringoire,cb32784069f,gringoire,786,785,99.9,ingested,17,1,0,0.06,1929
+La Jeune Europe (Paris. 1930),cb34425747t,jeuneeurope1930,1,1,100.0,ingested,1,0,0,0.0,
+La Jeune Europe. La revue des nouvelles générations,cb32795778s,jeuneeuroperev,1,1,100.0,ingested,1,0,0,0.0,
+La Charente,cb32740226x,lacharente,21687,19334,89.2,ingested,70,55,4,0.79,"1872-1873, 1875-1891, 1893-1894, 1898-1899, 1901-1902, 1904, 1906-1907, 1910-1912, 1914-1917, 1919-1923, 1926-1939, 1941"
+La Fronde,cb327788531,lafronde,2142,2127,99.3,ingested,12,3,0,0.25,"1898, 1903, 1926"
+L'Auto (Paris. 1900),cb327071375,lauto,16409,15607,95.1,ingested,45,35,0,0.78,"1901-1911, 1913, 1917, 1919-1926, 1928-1932, 1934-1936, 1938, 1940-1944"
+Le Caucase,cb32738229p,lecaucase,23,22,95.7,ingested,3,1,0,0.33,1939
+Le Corsaire (Paris. 1823),cb34448436g,lecorsaire,3978,3973,99.9,ingested,21,5,1,0.24,"1827, 1844-1845, 1849-1850"
+Le Courrier (Paris. 1819),cb32749956z,lecourrier,9887,9572,96.8,ingested,33,19,1,0.58,"1820-1822, 1826-1827, 1830-1832, 1836-1837, 1839-1841, 1845-1850"
+Le Pays (Paris. 1849),cb328343740,lepays,20534,20316,98.9,ingested,66,40,0,0.61,"1849-1851, 1853, 1858, 1862-1863, 1866-1868, 1870-1875, 1878, 1881-1886, 1888, 1892-1901, 1903, 1905-1906, 1909, 1911, 1913"
+"Les Balkans. Organe de grande information politique, économique, sociale, artistique et littéraire",cb32709664x,lesbalkans,5,5,100.0,ingested,1,0,0,0.0,
+Marie-Claire,cb343488519,marieclaire,309,309,100.0,ingested,8,0,0,0.0,
+Notre-Temps (Paris 1927),cb32825412r,notretemps,485,434,89.5,ingested,13,9,5,0.69,"1927-1931, 1933-1934, 1938-1939"
+Nouvelles tchécoslovaques,cb32826916r,nouvellestcheco,70,69,98.6,ingested,2,1,0,0.5,1940
+L'Œuvre (Paris),cb34429265b,oeuvre,21087,20548,97.4,ingested,41,33,11,0.8,"1904-1916, 1919, 1921, 1924-1933, 1935-1942"
+Paix et travail. Édition guadeloupéenne du journal Europe-colonies,cb328314062,paixtravail,1,1,100.0,ingested,1,0,0,0.0,
+Paris-Balkans : courrier hebdomadaire illustré du Sud-Est européen et de l'Europe occidentale,cb32832208f,parisbalkans,8,7,87.5,ingested,2,1,0,0.5,1940
+Paris-Europe,cb32832453t,pariseurope,10,10,100.0,ingested,1,0,0,0.0,
+Paris-Midi,cb32832672n,parismidi,11437,11297,98.8,ingested,34,13,0,0.38,"1911, 1916, 1919, 1924-1926, 1928-1929, 1934-1935, 1937-1939"
+The Paris tribune,cb328330320,paristribune,8,8,100.0,ingested,3,0,0,0.0,
+La Petite presse (Paris. 1866),cb32837965d,petitepresse,14582,14291,98.0,ingested,48,29,0,0.6,"1866-1867, 1870, 1875, 1878, 1880-1883, 1885-1894, 1896-1897, 1899, 1902-1907, 1913"
+La Revue d'Orient et de Hongrie,cb328569480,revueorienth,263,261,99.2,ingested,18,2,0,0.11,"1890, 1909"
+Terre d'Europe. Revue,cb32876855d,terreeurope,8,7,87.5,ingested,3,1,0,0.33,1934
+La Vie latine. Revue mensuelle,cb32889084q,vielatine,45,45,100.0,ingested,8,0,0,0.0,
