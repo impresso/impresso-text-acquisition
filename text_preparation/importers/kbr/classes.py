@@ -90,7 +90,7 @@ class KbrNewspaperIssue(MetsAltoCanonicalIssue):
         issue_dir (KbrIssueDir): Identifying information about the issue.
 
     Attributes:
-        id (str): Canonical Issue ID (e.g. ``Bruxellois-1917-08-08-a``).
+        id (str): Canonical Issue ID (e.g. ``bruxellois-1917-08-08-a``).
         edition (str): Lower case letter ordering issues of the same day.
         alias (str): Newspaper unique alias (identifier or name).
         path (str): Path to directory containing the issue's OCR data.
@@ -104,6 +104,10 @@ class KbrNewspaperIssue(MetsAltoCanonicalIssue):
         # Initialize attributes to prevent errors before calling super().__init__
         self.page_sizes = {}
         self._notes = []
+
+        self.issue_metadata = issue_dir.metadata_entry
+        # directly take note of which source directory (and thus file-system format) the issue is from
+        self.bp_source_dir = "BelgicaPress" in issue_dir.path
 
         super().__init__(issue_dir)
 

@@ -329,7 +329,7 @@ class BnfNewspaperIssue(MetsAltoCanonicalIssue):
                 },
                 # Legacy section - tracking ALTO components
                 "l": {
-                    # Composite ID: {title_ppn}-{issue_ppn}-{page_filename}
+                    # Composite ID: {issue ark}-{page number}
                     "id": f"{self.ark_id}/f{page.number}",
                     # List of parts (ALTO elements) composing this CI
                     "parts": [
