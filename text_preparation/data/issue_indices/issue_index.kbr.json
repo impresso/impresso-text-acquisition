@@ -2368735,20 +2368735,11 @@
           "day": "28",
           "edition": "a",
           "local_path": [
-            "Missing PDF for page 00002.b29c3b57.partial",
-            "Missing PDF for page 00001.e8c619a2.partial",
-            "KBR/BelgicaPress/BelgicaPress PDF/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-00004.pdf",
-            "KBR/BelgicaPress/BelgicaPress PDF/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-00006.pdf",
-            "Missing PDF for page 00003.51e8c9d0.partial",
-            "KBR/BelgicaPress/BelgicaPress PDF/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-00005.pdf",
-            "KBR/BelgicaPress/BelgicaPress PDF/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-00002.pdf",
-            "KBR/BelgicaPress/BelgicaPress PDF/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-00001.pdf",
-            "KBR/BelgicaPress/BelgicaPress PDF/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-00003.pdf"
+            "KBR/BelgicaPress/BelgicaPress PDF/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-*.pdf"
           ],
           "ext": ".pdf",
           "imgs_subdir": "",
-          "xml_filepath": "KBR/BelgicaPress/BelgicaPress XML/Hors s\u00e9lection/JB449/1948/KB_JB449_1948-02-28_01-0*.xml",
-          "num_pages": 9
+          "num_pages": 6
         },
         {
           "day": "29",
