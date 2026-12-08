@@ -267,6 +267,9 @@ def rebuild_for_solr(content_item: dict[str, Any]) -> dict[str, Any]:
                 ]
 
         solr_ci["consolidated_ocrqa"] = content_item["m"].get("consolidated_ocrqa", None)
+
+        if "consolidated_ocrqa_method" in content_item["m"]:
+            solr_ci["consolidated_ocrqa_method"] = content_item["m"]["consolidated_ocrqa_method"]
         # if cons_lang is not None:
         solr_ci["lg_original"] = og_lang
 
