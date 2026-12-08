@@ -354,6 +354,7 @@ def filter_provided_metadata(add_metadata, ci):
                         else s_dict["name"]
                     )
                     participants.append(f"{name} ({s_dict['function']}), {s_dict['role']}")
+                participants = "; ".join(participants)
                 additional_metadata.append({"key": key, "value": participants})
             else:
                 if isinstance(val, list):
