@@ -356,6 +356,8 @@ def filter_provided_metadata(add_metadata, ci):
                     participants.append(f"{name} ({s_dict['function']}), {s_dict['role']}")
                 additional_metadata.append({"key": key, "value": participants})
             else:
+                if isinstance(val, list):
+                    val = ", ".join(val)
                 additional_metadata.append({"key": key, "value": val})
         elif logger.level == logging.DEBUG:
             msg = f"{ci['m']['id']} - Field '{key}' present in provider_metadata is not in the list of kept field, not keeping its value."
