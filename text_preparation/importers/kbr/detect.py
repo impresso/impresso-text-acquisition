@@ -1,17 +1,41 @@
-"""This module contains helper functions to find KBR OCR data to import."""
+"""This module contains helper functions to find KBR OCR data to import.
+
+KBR data comes in two file-system layouts, both listed in the issue index
+(``INDEX_FILE``) and complemented by issue metadata (``METADATA_FILE``) and title
+metadata (``TITLES_FILE``):
+
+- **16TB_disk**: one directory per issue, containing the ALTO XML and JPEG files
+  (``<alias>/<title_idn>_<yyyymmdd>_<issue_kbr_id>/``). The index ``local_path``
+  is this directory.
+- **BelgicaPress (BP)**: all pages of a title/year are flat in a year directory,
+  XML in ``BelgicaPress XML/<JBxxx>/<year>/`` and images (PDF) in
+  ``BelgicaPress PDF/...``. The index ``local_path`` is a *PDF glob*, and the XML
+  glob is found in the metadata (``xml_filepath``).
+"""
 
 import logging
 import os
-import re
 import json
+from typing import Any
 from collections import namedtuple
-from datetime import date, datetime
+from datetime import date
 
 from text_preparation.importers.detect import _apply_datefilter
 
 logger = logging.getLogger(__name__)
 
-KbrIssueDir = namedtuple("IssueDirectory", ["provider", "alias", "date", "edition", "path"])
+KbrIssueDir = namedtuple(
+    "IssueDirectory",
+    [
+        "provider",
+        "alias",
+        "date",
+        "edition",
+        "path",
+        "file_prefix",
+        "metadata_entry",
+    ],
+)
 """A light-weight data structure to represent a KBR newspaper issue.
 
 This named tuple contains basic metadata about a newspaper issue. They
@@ -25,56 +49,86 @@ Note:
 
 Args:
     provider (str): Provider for this alias, here always "KBR"
-    alias (str): Newspaper alias (e.g., "Bruxellois", "Lynx").
+    alias (str): Newspaper alias (e.g., "bruxellois", "lynx").
     date (datetime.date): Publication date of issue.
     edition (str): Edition of the newspaper issue ('a', 'b', 'c', etc.).
-    path (str): Path to the directory containing the issue's OCR data.
-    metadata_entry (dict): metadata relative to the title and issue.
+    path (str): Always a real directory containing the issue's ALTO XML files:
+        the issue directory for the 16TB_disk layout, the XML *year* directory
+        for BelgicaPress (where all issues of the year are flat).
+    file_prefix (str): Filename prefix selecting this issue's XML files in
+        ``path`` (BelgicaPress only, e.g. ``KB_JB1051_1921-10-07_01-``;
+        empty string for the disk layout).
+    metadata_entry (dict): metadata relative to the title and issue, including
+        ``title`` (may be None), ``title_idn`` and ``title_kbr_id``.
 
 >>> from datetime import date
 >>> i = KbrIssueDir(
     provider='KBR',
-    alias='Bruxellois', 
-    date=date(1917, 8, 8), 
-    edition='a', 
-    path='./KBR/16TB_disk/Brusselerzeitung/16777065_19420824_686993',
+    alias='bruxellois',
+    date=date(1917, 8, 8),
+    edition='a',
+    path='/base/KBR/16TB_disk/Bruxellois/16777935_19170808_136456',
+    file_prefix="",
     metadata_entry={...}
 )
 """
 INDEX_FILE = "../data/issue_indices/issue_index.kbr.json"
 METADATA_FILE = "../data/sample_data/KBR/issues_metadata.json"
+TITLES_FILE = "../data/sample_data/KBR/titles_metadata.json"
+
+
+def is_bp_path(path: str) -> bool:
+    """Whether the given path belongs to the BelgicaPress layout."""
+    return "BelgicaPress" in path or "JB685" in path
 
 
 def entry2issue(
     alias: str, year: str, month: str, entry: dict, base_dir: str, metadata_entry: dict[str, Any]
-) -> KbrIssueDir | None:
-    """Convert a directory path into a KbrIssueDir object.
+) -> KbrIssueDir:
+    """Convert an issue index entry (and its metadata) into a KbrIssueDir object.
 
-    Expected directory structure:
-    [base]/[alias]/[newspaper_id]_[yyyymmdd]_[unique_id]
+    Both layouts are handled, and ``KbrIssueDir.path`` is always a directory:
 
-    The directory name follows the pattern: {newspaper_id}_{date}_{unique_id}
-    Example: 16777935_19170808_136456
+    - disk: ``base_dir/<local_path>`` (the issue directory);
+    - BelgicaPress: the directory of the XML glob ``metadata_entry["xml_filepath"]``
+      (derived from the PDF glob if missing), plus ``file_prefix`` selecting the issue.
 
     Args:
-        path (str): The issue directory path
-        alias (str): The newspaper alias (directory name in base path)
+        alias (str): The newspaper alias.
+        year (str): Year of the issue.
+        month (str): Month of the issue.
+        entry (dict): Issue index entry.
+        base_dir (str): Base directory to which ``local_path`` entries are relative.
+        metadata_entry (dict): Metadata of the issue (merged with title metadata).
 
     Returns:
-        KbrIssueDir | None: The corresponding Issue, or None if path is invalid
+        KbrIssueDir: The corresponding issue.
     """
     y = int(year)
     m = int(month)
     d = int(entry["day"])
 
-    edition = entry["edition"]
+    local_path = entry["local_path"][0]
+
+    if is_bp_path(local_path):
+        xml_glob = metadata_entry.get("xml_filepath")
+        if not xml_glob:
+            xml_glob = local_path.replace("BelgicaPress PDF", "BelgicaPress XML").replace(
+                ".pdf", ".xml"
+            )
+        path = os.path.join(base_dir, os.path.dirname(xml_glob))
+        file_prefix = os.path.basename(xml_glob).split("*")[0]
+    else:
+        path = os.path.join(base_dir, local_path.split("*")[0])
+        file_prefix = ""
 
     return KbrIssueDir(
         provider="KBR",
         alias=alias,
         date=date(y, m, d),
-        edition=edition,
-        path=os.path.join(base_dir, entry["local_path"][0]),
+        edition=entry["edition"],
+        path=path,
+        file_prefix=file_prefix,
         metadata_entry=metadata_entry,
     )
 
@@ -99,6 +153,10 @@ def detect_issues(
     with open(METADATA_FILE, "r", encoding="utf-8") as fin:
         issues_metadata = json.load(fin)
 
+    # title-level metadata (title, title_idn, title_kbr_id), loaded once
+    with open(TITLES_FILE, "r", encoding="utf-8") as fin:
+        titles_metadata = json.load(fin)
+
     issues: list[KbrIssueDir] = []
 
     # Apply alias filters early
@@ -109,18 +167,31 @@ def detect_issues(
         kept_data = {a: d for a, d in kept_data.items() if a not in exclude_list}
 
     for alias, years in kept_data.items():
+        title_entry = titles_metadata.get(alias, {})
         for year, months in years.items():
             for month, entries in months.items():
                 for entry in entries:
-                    # if the format is not OCR only, the OLR file should be present in the issue index entry
-                    if not ("to_skip" in entry and entry["to_skip"]):
-                        metadata = [
-                            i
-                            for i in issues_metadata[alias][year][month]
-                            if i["day"] == entry["day"] and i["edition"] == entry["edition"]
-                        ]
-                        issue = entry2issue(alias, year, month, entry, base_dir, metadata[0])
-                        issues.append(issue)
+                    if entry.get("to_skip"):
+                        continue
+                    metadata = [
+                        i
+                        for i in issues_metadata.get(alias, {}).get(year, {}).get(month, [])
+                        if int(i["day"]) == int(entry["day"]) and i["edition"] == entry["edition"]
+                    ]
+                    if not metadata:
+                        msg = (
+                            "Warning! There is no metadata entry for issue "
+                            f"{alias}-{year}-{month}-{entry['day']}-{entry['edition']}. "
+                            f"It will be skipped! Entry {entry}!"
+                        )
+                        logger.warning(msg)
+                        continue
+                    # title info from the titles file, falling back on the issue metadata
+                    merged = dict(metadata[0])
+                    merged["title"] = title_entry.get("title")
+                    for key in ["title_idn", "title_kbr_id"]:
+                        merged[key] = title_entry[key]
+                    issues.append(entry2issue(alias, year, month, entry, base_dir, merged))
 
     return issues
 
