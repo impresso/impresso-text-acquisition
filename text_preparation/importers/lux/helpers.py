@@ -1,5 +1,5 @@
-"""This module contains helper functions to find BNL OCR data to import.
-"""
+"""This module contains helper functions to find BNL OCR data to import."""
+
 import os
 from typing import Any
 from bs4.element import Tag
@@ -7,36 +7,7 @@ from text_preparation.importers import CONTENTITEM_TYPE_IMAGE
 import requests
 from ast import literal_eval
 
-
 NON_ARTICLE = ["advertisement", "death_notice"]
-
-
-def convert_coordinates(
-    hpos: int, vpos: int, width: int, height: int, x_res: float, y_res: float
-) -> list[int]:
-    """Convert the coordinates to iiif-compliant ones using the resolution.
-
-    - x = (coordinate['xResolution']/254.0) * coordinate['hpos']
-    - y = (coordinate['yResolution']/254.0) * coordinate['vpos']
-    - w = (coordinate['xResolution']/254.0) * coordinate['width']
-    - h = (coordinate['yResolution']/254.0) * coordinate['height']
-
-    Args:
-        hpos (int): Horizontal position coordinate of element.
-        vpos (int): Vertical position coordinate of element..
-        width (int): Width of element.
-        height (int): Height of element.
-        x_res (float): X-axis resolution of image.
-        y_res (float): Y-axis resolution of image.
-
-    Returns:
-        list[int]: Converted coordinates.
-    """
-    x = (x_res / 254) * hpos
-    y = (y_res / 254) * vpos
-    w = (x_res / 254) * width
-    h = (y_res / 254) * height
-    return [int(x), int(y), int(w), int(h)]
 
 
 def encode_ark(ark: str) -> str:
@@ -66,10 +37,16 @@ def div_has_body_or_article(div: Tag, body_type="body", article_type="article") 
         child_type = i.get("TYPE")
         if child_type is not None:
             # if the only body div only contains an illustration, consider it as a section
-            if child_type.lower() == 'body':
+            if child_type.lower() == "body":
                 grandchild_divs = i.findChildren("div", recursive=False)
-                if len(grandchild_divs)==1 and grandchild_divs[0] is not None and grandchild_divs[0].get("TYPE") == "ILLUSTRATION":
-                    print(f"When cheking if the CIs of a section (id: {div.get('ID')}) should be merged, came across the specific case of a 'body' div, which only contained an illustration, skipping it.")
+                if (
+                    len(grandchild_divs) == 1
+                    and grandchild_divs[0] is not None
+                    and grandchild_divs[0].get("TYPE") == "ILLUSTRATION"
+                ):
+                    print(
+                        f"When cheking if the CIs of a section (id: {div.get('ID')}) should be merged, came across the specific case of a 'body' div, which only contained an illustration, skipping it."
+                    )
                     continue
             children_types.add(child_type.lower())
     return body_type in children_types, article_type in children_types
@@ -95,9 +72,7 @@ def section_is_article(section_div: Tag) -> bool:
     return not all(t in NON_ARTICLE for t in types)
 
 
-def find_section_articles(
-    section_div: Tag, content_items: list[dict[str, Any]]
-) -> list[str]:
+def find_section_articles(section_div: Tag, content_items: list[dict[str, Any]]) -> list[str]:
     """Parse the articles inside the section div and get their content item ID.
 
     Recover the content item canonical ID corresponding to each article using
@@ -157,13 +132,14 @@ def remove_section_cis(
 
     return new_cis, list(to_remove)
 
+
 def fetch_fwh_from_iiif(iiif_uri: str) -> tuple[int, int]:
-    if 'info.json' not in iiif_uri:
-        iiif_uri = os.path.join(iiif_uri, 'info.json')
+    if "info.json" not in iiif_uri:
+        iiif_uri = os.path.join(iiif_uri, "info.json")
 
     r = requests.get(iiif_uri, timeout=60)
 
-    #soup.findAll("width"), soup.findAll("height")
-    dict_output = literal_eval(r.content.decode('utf-8'))
+    # soup.findAll("width"), soup.findAll("height")
+    dict_output = literal_eval(r.content.decode("utf-8"))
 
-    return dict_output['width'], dict_output['height']
+    return dict_output["width"], dict_output["height"]

@@ -6,6 +6,45 @@ from bs4.element import Tag
 IMG_COMP_LABELS = ["illustration", "image"]
 
 
+def scale_coordinates(coords: list[int], ratio: tuple[float, float]) -> list[int]:
+    """Rescale ALTO coordinates (x, y, w, h) to image space using the (x, y) ratio.
+
+    Reuses the Luxembourg helper, whose factor is ``res / 254`` (hence ``ratio * 254``).
+    """
+    if ratio == (1.0, 1.0):
+        return coords
+    x, y, w, h = coords
+    return convert_coordinates(x, y, w, h, ratio[0] * 254, ratio[1] * 254)
+
+
+def convert_coordinates(
+    hpos: int, vpos: int, width: int, height: int, x_res: float, y_res: float
+) -> list[int]:
+    """Convert the coordinates to iiif-compliant ones using the resolution.
+
+    - x = (coordinate['xResolution']/254.0) * coordinate['hpos']
+    - y = (coordinate['yResolution']/254.0) * coordinate['vpos']
+    - w = (coordinate['xResolution']/254.0) * coordinate['width']
+    - h = (coordinate['yResolution']/254.0) * coordinate['height']
+
+    Args:
+        hpos (int): Horizontal position coordinate of element.
+        vpos (int): Vertical position coordinate of element..
+        width (int): Width of element.
+        height (int): Height of element.
+        x_res (float): X-axis resolution of image.
+        y_res (float): Y-axis resolution of image.
+
+    Returns:
+        list[int]: Converted coordinates.
+    """
+    x = (x_res / 254) * hpos
+    y = (y_res / 254) * vpos
+    w = (x_res / 254) * width
+    h = (y_res / 254) * height
+    return [int(x), int(y), int(w), int(h)]
+
+
 def distill_coordinates(element: Tag) -> list[int]:
     """Extract image coordinates from any XML tag.
 

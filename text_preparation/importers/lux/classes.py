@@ -23,18 +23,17 @@ from text_preparation.importers import (
     CONTENTITEM_TYPE_OBITUARY,
     CONTENTITEM_TYPE_TABLE,
     CONTENTITEM_TYPE_WEATHER,
-    CONTENTITEM_TYPE_CHAPTER
+    CONTENTITEM_TYPE_CHAPTER,
 )
 from text_preparation.importers.lux.helpers import (
-    convert_coordinates,
     encode_ark,
     section_is_article,
     div_has_body_or_article,
     find_section_articles,
     remove_section_cis,
-    fetch_fwh_from_iiif
+    fetch_fwh_from_iiif,
 )
-from text_preparation.importers.mets_alto.alto import parse_style
+from text_preparation.importers.mets_alto.alto import parse_style, convert_coordinates
 from text_preparation.importers.mets_alto import (
     MetsAltoCanonicalIssue,
     MetsAltoCanonicalPage,
@@ -66,7 +65,7 @@ class LuxNewspaperPage(MetsAltoCanonicalPage):
         basedir (str): Base directory where Alto files are located.
         encoding (str, optional): Encoding of XML file.
     """
-    
+
     def _parse_font_styles(self) -> None:
         """Parse section `<TextStyle>` of the XML file to extract the fonts."""
         style_divs = self.xml.findAll("TextStyle")
@@ -83,27 +82,29 @@ class LuxNewspaperPage(MetsAltoCanonicalPage):
         iiif_base_link = f"{IIIF_ENDPOINT_URI}/{encoded_ark_id}"
         iiif_link = f"{iiif_base_link}%2fpages%2f{self.number}"
         self.page_data["iiif_img_base_uri"] = iiif_link
-        
+
         # add width and height from METS
         img_props = self.issue.image_properties[self.number]
 
         # sometimes the width and height were not defined in the mets, then fetch it from IIIF
         if not img_props["width"] or not img_props["height"]:
-            self.page_data["fw"], self.page_data["fh"] = fetch_fwh_from_iiif(self.page_data["iiif_img_base_uri"])
+            self.page_data["fw"], self.page_data["fh"] = fetch_fwh_from_iiif(
+                self.page_data["iiif_img_base_uri"]
+            )
         else:
             self.page_data["fw"] = img_props["width"]
             self.page_data["fh"] = img_props["height"]
-        
+
         self._parse_font_styles()
 
     def _convert_coordinates(self, page_regions: list[dict]) -> tuple[bool, list[dict]]:
         success = False
         try:
             img_props = self.issue.image_properties[self.number]
-            # hotfix: in many cases the resolution is 300 (conversion was correct) 
+            # hotfix: in many cases the resolution is 300 (conversion was correct)
             # in others it's floats (conversion was incorrect)
-            x_res = img_props["x_resolution"] if img_props["x_resolution"]>=1 else 300
-            y_res = img_props["y_resolution"] if img_props["x_resolution"]>=1 else 300
+            x_res = img_props["x_resolution"] if img_props["x_resolution"] >= 1 else 300
+            y_res = img_props["y_resolution"] if img_props["x_resolution"] >= 1 else 300
 
             for idx, region in enumerate(page_regions):
 
@@ -118,23 +119,23 @@ class LuxNewspaperPage(MetsAltoCanonicalPage):
                     x, y, w, h = paragraph["c"]
                     paragraph["c"] = convert_coordinates(x, y, w, h, x_res, y_res)
 
-                    #msg = f"(para) Page {self.number}: {x},{y},{w},{h} => {paragraph['c']}"
-                    #logger.debug(msg)
+                    # msg = f"(para) Page {self.number}: {x},{y},{w},{h} => {paragraph['c']}"
+                    # logger.debug(msg)
 
                     for line in paragraph["l"]:
 
                         x, y, w, h = line["c"]
                         line["c"] = convert_coordinates(x, y, w, h, x_res, y_res)
 
-                        #msg = f"(line) Page {self.number}: {x},{y},{w},{h} => {paragraph['c']}"
-                        #logger.debug(msg)
+                        # msg = f"(line) Page {self.number}: {x},{y},{w},{h} => {paragraph['c']}"
+                        # logger.debug(msg)
 
                         for token in line["t"]:
                             x, y, w, h = token["c"]
                             token["c"] = convert_coordinates(x, y, w, h, x_res, y_res)
 
-                            #msg = f"(token) Page {self.number}: {x},{y},{w},{h} => {token['c']}"
-                            #logger.debug(msg)
+                            # msg = f"(token) Page {self.number}: {x},{y},{w},{h} => {token['c']}"
+                            # logger.debug(msg)
             success = True
         except Exception as e:
             logger.error("Error %s occurred when converting coordinates for %s", e, self.id)
@@ -163,7 +164,7 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
             coordinates to iiif format compliant ones.
         ark_id (int): Issue ARK identifier, for the issue's pages' iiif links.
     """
-    
+
     def _find_pages(self) -> None:
         """Detect and create the issue pages using the relevant Alto XML files.
 
@@ -199,7 +200,7 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
         ]
 
         self.pages = []
-        self.page_files_by_number = {}     
+        self.page_files_by_number = {}
         self.image_files_by_number = {}
 
         for fname in self.image_file_names:
@@ -207,9 +208,10 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
             if m:
                 page_no = int(m.group(1))
                 self.image_files_by_number[page_no] = fname
-        
-        
-        for filename, page_no, page_id in zip(self.page_file_names, page_numbers, page_canonical_names):
+
+        for filename, page_no, page_id in zip(
+            self.page_file_names, page_numbers, page_canonical_names
+        ):
             try:
                 self.pages.append(LuxNewspaperPage(page_id, page_no, filename, text_path))
                 # TODO add page filenames, C'EST FINI NON?
@@ -226,15 +228,15 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
     def _parse_mets_div(self, div: Tag) -> list[dict[str, str | int]]:
         """Parse the children of a content item div for its legacy `parts`.
 
-         The `parts` are article-level metadata about the content item from the
-         ORC and OLR processes. This information is located in an `<area>` tag.
+        The `parts` are article-level metadata about the content item from the
+        ORC and OLR processes. This information is located in an `<area>` tag.
 
-         Args:
-             div (Tag): The div containing the content item
+        Args:
+            div (Tag): The div containing the content item
 
-         Returns:
-             list[dict[str, str | int]]: information on different parts for the
-                 content item (role, id, fileid, page)
+        Returns:
+            list[dict[str, str | int]]: information on different parts for the
+                content item (role, id, fileid, page)
         """
         parts = []
 
@@ -291,14 +293,10 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
 
             # "CHAP" -> for titles not organised in articles like jonghemecht
             if "ARTICLE" in section_id or "PICT" in section_id or "CHAP" in section_id:
-                title_elements = section.find_all(
-                            lambda tag: tag.name.endswith("titleInfo")
-                        )
-        
+                title_elements = section.find_all(lambda tag: tag.name.endswith("titleInfo"))
+
                 titles = [
-                    ti.get_text(" ", strip=True)
-                    for ti in title_elements
-                    if ti.get_text(strip=True)
+                    ti.get_text(" ", strip=True) for ti in title_elements if ti.get_text(strip=True)
                 ]
 
                 item_title = None
@@ -314,19 +312,19 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                         item_title = f"{first} : {second}"
                     else:
                         item_title = " — ".join(titles)
-                
-                if  "ARTICLE" in section_id:
+
+                if "ARTICLE" in section_id:
                     item_type = CONTENTITEM_TYPE_ARTICLE
                 elif "CHAP" in section_id:
                     item_type = CONTENTITEM_TYPE_CHAPTER
                 else:
                     item_type = CONTENTITEM_TYPE_IMAGE
-                    
+
                 # Prepare ci metadata
                 metadata = {
                     "id": f"{self.id}-i{str(counter).zfill(4)}",
-                    "pp": [], # TODO why are the pages not listed here??
-                    "tp": item_type
+                    "pp": [],  # TODO why are the pages not listed here??
+                    "tp": item_type,
                 }
 
                 # Find the parts
@@ -343,22 +341,24 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                 if item_title and item_title.strip():
                     metadata["t"] = item_title.strip()
                 # Finalize the item
-                item = {"m": metadata, "l": {"id": section_id, "parts": parts }} #"source": source}}
-                
+                item = {
+                    "m": metadata,
+                    "l": {"id": section_id, "parts": parts},
+                }  # "source": source}}
+
                 langs = section.find(
-                    lambda t: t.name.endswith("languageTerm")
-                    and t.get("type") == "code"
+                    lambda t: t.name.endswith("languageTerm") and t.get("type") == "code"
                 )
                 lang = langs.get_text(strip=True) if langs else None
                 if lang:
                     item["m"]["lg"] = lang
-                    
+
                 # This has been added to not consider ads as pictures
                 if not (
                     (item_div is not None)
                     and ("PICT" in section_id)
                     and (item_div.get("TYPE") == "ADVERTISEMENT")
-                ):  
+                ):
                     content_items.append(item)
 
                 counter += 1
@@ -426,14 +426,16 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
 
         return content_items, counter
 
-    def _process_image_ci(self, ci: dict[str, Any], mets_doc: BeautifulSoup, legacy_to_canonical:dict[str, str]) -> None:
+    def _process_image_ci(
+        self, ci: dict[str, Any], mets_doc: BeautifulSoup, legacy_to_canonical: dict[str, str]
+    ) -> None:
         """Process an image content item to complete its information.
 
         Args:
             ci (dict[str, Any]): Image content item to be processed.
             mets_doc (BeautifulSoup): Contents of Mets XML file.
         """
-        #og_ci = ci
+        # og_ci = ci
         item_div = mets_doc.find_all("div", {"DMDID": ci["l"]["id"]})
         if len(item_div) > 0:
             item_div = item_div[0]
@@ -455,8 +457,12 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
 
         if parent_dmdid:
             # if a corresponding CI was found, directly set it, otherwise keep the dmdid
-            ci["pOf"] = parent_dmdid if parent_dmdid not in legacy_to_canonical else legacy_to_canonical[parent_dmdid]
-        
+            ci["pOf"] = (
+                parent_dmdid
+                if parent_dmdid not in legacy_to_canonical
+                else legacy_to_canonical[parent_dmdid]
+            )
+
         legacy_id = item_div.get("ID")
         # Image is actually table
 
@@ -499,7 +505,9 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
             if curr_page.number not in ci["m"]["pp"]:
                 ci["m"]["pp"].append(curr_page.number)
                 ci["l"]["src_files"]["alto_xml"].append(self.page_files_by_number[curr_page.number])
-                ci["l"]["src_files"]["image_tif"].append(self.image_files_by_number[curr_page.number])
+                ci["l"]["src_files"]["image_tif"].append(
+                    self.image_files_by_number[curr_page.number]
+                )
 
             try:
                 # parse the Alto file to fetch the coordinates
@@ -514,15 +522,14 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                         graphic_el = composed_block.find("Illustration")
                 else:
                     graphic_el = page_xml.find("Illustration", {"ID": part["comp_id"]})
-                
 
                 hpos = int(float(graphic_el.get("HPOS")))
                 vpos = int(float(graphic_el.get("VPOS")))
                 width = int(float(graphic_el.get("WIDTH")))
                 height = int(float(graphic_el.get("HEIGHT")))
                 img_props = self.image_properties[curr_page.number]
-                x_resolution = img_props["x_resolution"] if img_props["x_resolution"]>=1 else 300
-                y_resolution = img_props["y_resolution"] if img_props["x_resolution"]>=1 else 300
+                x_resolution = img_props["x_resolution"] if img_props["x_resolution"] >= 1 else 300
+                y_resolution = img_props["y_resolution"] if img_props["x_resolution"] >= 1 else 300
                 # order should be: hpos, vpos, width, height
                 coordinates = convert_coordinates(
                     hpos, vpos, width, height, x_resolution, y_resolution
@@ -532,7 +539,7 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                 ci["m"]["iiif_link"] = f"{iiif_base_link}%2fpages%2f{curr_page.number}/info.json"
                 ci["c"] = list(coordinates)
                 ## WHY remove the parts!!??
-                #del ci["l"]["parts"]
+                # del ci["l"]["parts"]
             except Exception as e:
                 err_msg = f"{self.id} An error occurred with {os.path.join(curr_page.basedir, curr_page.filename)}. "
                 err_msg += f"<ComposedBlock> @ID {part['comp_id']} not found"
@@ -540,16 +547,10 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                 self._notes.append(err_msg)
                 logger.exception(e)
 
-    def _parse_section_title(self, section:Tag, section_div:Tag) -> str:
-        title_elements = section.find_all(
-                    lambda tag: tag.name.endswith("titleInfo")
-                )
-        titles = [
-            ti.get_text(" ", strip=True)
-            for ti in title_elements
-            if ti.get_text(strip=True)
-        ]
-        
+    def _parse_section_title(self, section: Tag, section_div: Tag) -> str:
+        title_elements = section.find_all(lambda tag: tag.name.endswith("titleInfo"))
+        titles = [ti.get_text(" ", strip=True) for ti in title_elements if ti.get_text(strip=True)]
+
         item_title = None
         # if only one, take it
         if len(titles) == 1:
@@ -576,12 +577,12 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
             print(msg)
             logger.warning(msg)
             return None
-        
+
     def _parse_section(
         self,
         section: Tag,
         section_div: Tag,
-        section_title: str|None,
+        section_title: str | None,
         content_items: list[dict[str, Any]],
         counter: int,
     ) -> dict[str, Any]:
@@ -608,11 +609,8 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
         }
         if section_title:
             metadata["t"] = section_title
-        
-        langs = section.find(
-            lambda t: t.name.endswith("languageTerm")
-            and t.get("type") == "code"
-        )
+
+        langs = section.find(lambda t: t.name.endswith("languageTerm") and t.get("type") == "code")
         lang = langs.get_text(strip=True) if langs else None
         if lang:
             metadata["lg"] = lang
@@ -668,15 +666,19 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                 section_title = self._parse_section_title(section, div)
 
                 if has_body and section_is_article(div):
-                    new_section = self._parse_section(section, div, section_title, content_items, counter)
+                    new_section = self._parse_section(
+                        section, div, section_title, content_items, counter
+                    )
                     new_sections.append(new_section)
                     counter += 1
 
                 # find all the content-items which are a section which is not reconstructed into a CI
                 # and take note of its title, and the articles which are part of it
                 elif has_article and section_title is not None:
-                    section_heading_div = div.findChildren("div", {"TYPE": 'HEADING'}, recursive=False)
-                    section_heading_parts = [] #self._parse_mets_div(section_heading_div[0])
+                    section_heading_div = div.findChildren(
+                        "div", {"TYPE": "HEADING"}, recursive=False
+                    )
+                    section_heading_parts = []  # self._parse_mets_div(section_heading_div[0])
                     for head_div in section_heading_div:
                         section_heading_parts.extend(self._parse_mets_div(head_div))
                     composing_cis = find_section_articles(div, content_items)
@@ -685,14 +687,16 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                         "title_text": section_title,
                         "composing_ci_ids": composing_cis,
                         "section_id": section_id,
-                        "heading_legacy_parts": section_heading_parts
+                        "heading_legacy_parts": section_heading_parts,
                     }
 
                     for ci in content_items:
                         # add the section title info to the CI + the section title to its parts
-                        if ci['m']['id'] in composing_cis:
-                            ci['section_title'] = section_title_obj
-                            ci['l']['parts'] = section_title_obj['heading_legacy_parts'] + ci['l']['parts']
+                        if ci["m"]["id"] in composing_cis:
+                            ci["section_title"] = section_title_obj
+                            ci["l"]["parts"] = (
+                                section_title_obj["heading_legacy_parts"] + ci["l"]["parts"]
+                            )
 
         return new_sections
 
@@ -709,7 +713,11 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
 
         # explain
         self.image_properties = parse_mets_amdsec(
-            mets_doc, x_res="xOpticalResolution", y_res="yOpticalResolution", img_width="imageWidth", img_height="imageHeight"
+            mets_doc,
+            x_res="xOpticalResolution",
+            y_res="yOpticalResolution",
+            img_width="imageWidth",
+            img_height="imageHeight",
         )
 
         # First find `ARTICLE` and `PICTURE` content items
@@ -728,12 +736,11 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
         content_items += section_cis
         # Set ark_id
         ark_link = mets_doc.find("mets").get("OBJID")
-        
+
         # replace ark_id, 2 cases depending on old or new data
         self.ark_id = ark_link.replace("https://persist.lu/", "")
         self.ark_id = self.ark_id.replace("ark:/", "ark:")
-        
-        
+
         # Build legacy -> canonical lookup once
         legacy_to_canonical = {
             ci["l"]["id"]: ci["m"]["id"]
@@ -746,9 +753,9 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
             ci["l"]["src_files"] = {
                 "mets_xml": os.path.basename(self.mets_file),
                 "alto_xml": [],
-                "image_tif": []
-            }                    
-                    
+                "image_tif": [],
+            }
+
             if ci["m"]["tp"] == "image":
                 self._process_image_ci(ci, mets_doc, legacy_to_canonical)
 
@@ -757,11 +764,10 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
                     page_no = part["comp_page_no"]
                     if page_no not in ci["m"]["pp"]:
                         ci["m"]["pp"].append(page_no)
-                        ci["l"]["src_files"]["alto_xml"].append(
-                            self.page_files_by_number[page_no]
+                        ci["l"]["src_files"]["alto_xml"].append(self.page_files_by_number[page_no])
+                        ci["l"]["src_files"]["image_tif"].append(
+                            self.image_files_by_number[page_no]
                         )
-                        ci["l"]["src_files"]["image_tif"].append(self.image_files_by_number[page_no])
-
 
         # now we can get the reading order, after all CIs have been processed
         reading_order_dict = get_reading_order(content_items)
@@ -771,13 +777,12 @@ class LuxNewspaperIssue(MetsAltoCanonicalIssue):
 
         for p in self.pages:
             p.add_issue(self)
-        
-            
+
         self.issue_data = {
             "id": self.id,
             "cdt": strftime("%Y-%m-%d %H:%M:%S"),
             "ts": timestamp(),
-            "st": SourceType.NP.value, # if self.alias not in "revue" else SourceType.RM.value,
+            "st": SourceType.NP.value,  # if self.alias not in "revue" else SourceType.RM.value,
             "sm": SourceMedium.PT.value,
             "olr": True,
             "i": content_items,
