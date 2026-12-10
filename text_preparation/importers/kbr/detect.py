@@ -122,10 +122,18 @@ def entry2issue(
         path = os.path.join(base_dir, local_path.split("*")[0])
         file_prefix = ""
 
+    try:
+        date_obj = date(y, m, d)
+    except ValueError as e:
+        msg = f"Issue {alias}-{year}-{month}-{entry['day']}-{entry['edition']} at path {path} has an invalid date: {e}. Trying with the previous day!"
+        print(msg)
+        logger.error(msg)
+        date_obj = date(y, m, d - 1)
+
     return KbrIssueDir(
         provider="KBR",
         alias=alias,
-        date=date(y, m, d),
+        date=date_obj,
         edition=entry["edition"],
         path=path,
         file_prefix=file_prefix,
