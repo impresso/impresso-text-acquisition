@@ -7,6 +7,26 @@ from impresso_essentials.text_utils import insert_whitespace
 logger = logging.getLogger(__name__)
 
 
+def get_line_coordinates(line: dict[str, Any]) -> list[int]:
+    """Return the box of a line, or the box around its tokens if it has none.
+
+    Args:
+        line (dict[str, Any]): Line of a canonical page, with at least one token with coordinates.
+
+    Returns:
+        list[int]: Coordinates of the line as `[x, y, w, h]`.
+    """
+    if line.get("c"):
+        return line["c"]
+
+    boxes = [token["c"] for token in line["t"] if "c" in token]
+    x = min(box[0] for box in boxes)
+    y = min(box[1] for box in boxes)
+    right = max(box[0] + box[2] for box in boxes)
+    bottom = max(box[1] + box[3] for box in boxes)
+    return [x, y, right - x, bottom - y]
+
+
 def rebuild_paper_text(
     page: list[dict], language: Optional[str], string: Optional[str] = None
 ) -> tuple[str, dict[list], dict[list]]:
@@ -21,10 +41,11 @@ def rebuild_paper_text(
 
     Returns:
         tuple[str, dict[list], dict[list]]: [0] CI fulltext, [1] offsets and
-            [2] coordinates of token regions.
+            [2] coordinates of regions, lines and tokens. There is exactly one line box per line
+            offset, in the same order.
     """
 
-    coordinates = {"regions": [], "tokens": []}
+    coordinates = {"regions": [], "lines": [], "tokens": []}
 
     offsets = {"line": [], "para": [], "region": []}
 
@@ -85,6 +106,7 @@ def rebuild_paper_text(
 
                     # if token is the last in a line
                     if n == len(line["t"]) - 1:
+                        coordinates["lines"].append(get_line_coordinates(line))
                         if "hy" in token:
                             offsets["line"].append(region["s"])
                         else:
@@ -219,6 +241,7 @@ def recompose_ci_from_page_solr(
             "t": coords["tokens"],
             # TODO add paragraphs?
             # "p": coords["paragraphs"],
+            "l": coords["lines"],
             "r": coords["regions"],
         }
         solr_ci["ppreb"].append(page_doc)
